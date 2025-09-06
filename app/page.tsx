@@ -1,103 +1,132 @@
-import Image from "next/image";
+"use client";
+import { useState } from "react";
+import { handleDelete } from "./employee-delete";
+import Modal from "./modal";
 
-export default function Home() {
+type Employee = {
+  id: number;
+  name: string;
+  position: string;
+};
+
+export default function EmployeeManagement() {
+  const [employees, setEmployees] = useState<Employee[]>([
+    { id: 1, name: "Budi", position: "Manager" },
+    { id: 2, name: "Siti", position: "Staff" },
+  ]);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editing, setEditing] = useState<Employee | null>(null);
+  const [form, setForm] = useState({ name: "", position: "" });
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  }
+
+  const openAddModal = () => {
+    setEditing(null);
+    setForm({ name: "", position: "" });
+    setModalOpen(true);
+  };
+
+  const openEditModal = (emp: Employee) => {
+    setEditing(emp);
+    setForm({ name: emp.name, position: emp.position });
+    setModalOpen(true);
+  };
+
+  const closeModal = () => {
+    setModalOpen(false);
+    setForm({ name: "", position: "" });
+    setEditing(null);
+  };
+
+  const handleConfirm = () => {
+    if (form.name.trim() === "" || form.position.trim() === "") {
+      alert("Nama dan posisi harus diisi!");
+      return;
+    }
+    if (editing) {
+      // Edit karyawan
+      setEmployees((prev) =>
+        prev.map((emp) =>
+          emp.id === editing.id ? { ...emp, ...form } : emp
+        )
+      );
+    } else {
+      // Tambah karyawan
+      setEmployees((prev) => [
+        ...prev,
+        {
+          id: Date.now(),
+          name: form.name,
+          position: form.position,
+        },
+      ]);
+    }
+    closeModal();
+  };
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <div className="max-w-2xl mx-auto py-10">
+      <h1 className="text-2xl font-bold mb-6 text-center">
+        Employee Management
+      </h1>
+      <div className="flex justify-end mb-4">
+        <button
+          className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+          onClick={openAddModal}
+        >
+          + Tambah Karyawan
+        </button>
+      </div>
+      <table className="w-full border">
+        <thead>
+          <tr className="bg-gray-100">
+            <th className="border px-4 py-2">Nama</th>
+            <th className="border px-4 py-2">Posisi</th>
+            <th className="border px-4 py-2">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {employees.map((emp) => (
+            <tr key={emp.id}>
+              <td className="border px-4 py-2">{emp.name}</td>
+              <td className="border px-4 py-2">{emp.position}</td>
+              <td className="border px-4 py-2 flex gap-2">
+                <button
+                  className="px-2 py-1 bg-yellow-400 rounded hover:bg-yellow-500"
+                  onClick={() => openEditModal(emp)}
+                >
+                  Edit
+                </button>
+                <button
+                  className="px-2 py-1 bg-red-500 text-white rounded hover:bg-red-600"
+                  onClick={() => handleDelete(emp.id, employees, setEmployees)}
+                >
+                  Hapus
+                </button>
+              </td>
+            </tr>
+          ))}
+          {employees.length === 0 && (
+            <tr>
+              <td colSpan={3} className="text-center py-4">
+                Tidak ada karyawan.
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+      {/* Modal */}
+      <Modal
+        open={modalOpen}
+        title={editing ? "Edit Karyawan" : "Tambah Karyawan"}
+        form={form}
+        onChange={handleChange}
+        onClose={closeModal}
+        onConfirm={handleConfirm}
+        editing={!!editing}
+      />
     </div>
   );
 }
